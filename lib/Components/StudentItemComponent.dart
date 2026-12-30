@@ -1,30 +1,30 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/StudentModel.dart';
+
 class StudentItemComponent extends StatelessWidget {
-  final String name;
-  final String className;
-  final num score;
-  final String? imagePath;
+  final StudentModel student;
   final VoidCallback? onTap;
 
   const StudentItemComponent({
     super.key,
-    required this.name,
-    required this.className,
-    required this.score,
-    this.imagePath,
+    required this.student,
     this.onTap,
   });
 
   ImageProvider? _resolveImageProvider() {
-    final String? path = imagePath?.trim();
-    if (path == null || path.isEmpty) {
+    final String path = student.image.trim();
+    if (path.isEmpty) {
       return null;
     }
     if (path.startsWith('http://') || path.startsWith('https://')) {
       return NetworkImage(path);
     }
     return AssetImage(path);
+  }
+
+  String _formatScore(double score) {
+    return score % 1 == 0 ? score.toStringAsFixed(0) : score.toString();
   }
 
   @override
@@ -90,21 +90,21 @@ class StudentItemComponent extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        'Họ tên: $name',
+                        'Họ tên: ${student.name}',
                         style: infoTextStyle,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Lớp: $className',
+                        'Lớp: ${student.className}',
                         style: infoTextStyle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Điểm: $score',
+                        'Điểm: ${_formatScore(student.score)}',
                         style: infoTextStyle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
