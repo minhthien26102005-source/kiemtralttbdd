@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'HomeView.dart' show StudentModel;
+import '../models/StudentModel.dart';
 
 class StudentDetail extends StatelessWidget {
   const StudentDetail({super.key});
@@ -8,186 +8,173 @@ class StudentDetail extends StatelessWidget {
   static const blue = Color(0xff216b85);
   static const red = Color(0xffb52232);
 
-  Widget field(String label, String value, {bool bold = false}) {
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      alignment: Alignment.centerLeft,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text('$label: ', style: const TextStyle(fontWeight: FontWeight.bold)),
-          Text(
-            value,
-            style: TextStyle(
-              fontWeight: bold ? FontWeight.bold : FontWeight.normal,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final student = ModalRoute.of(context)?.settings.arguments;
+    Object? student = ModalRoute.of(context)?.settings.arguments;
     if (student is! StudentModel) {
       return const Scaffold(
         body: Center(child: Text('Không có dữ liệu sinh viên.')),
       );
     }
-
-    // Thẻ trong ảnh đề rộng 596, cao 354. Co cả thẻ theo cùng một tỷ lệ.
-    final inset = MediaQuery.sizeOf(context).shortestSide < 360 ? 10.0 : 16.0;
+    double inset = MediaQuery.sizeOf(context).shortestSide < 360 ? 10 : 16;
     return Scaffold(
       body: SafeArea(
+        minimum: EdgeInsets.all(inset),
         child: Center(
-          child: Padding(
-            padding: EdgeInsets.all(inset),
-            child: FittedBox(
-              child: Container(
-                width: 420,
-                height: 250,
-                clipBehavior: Clip.antiAlias,
-                decoration: BoxDecoration(
-                  color: const Color(0xffeee7d7),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: DefaultTextStyle(
-                  style: const TextStyle(
-                    fontFamily: 'Roboto',
-                    fontSize: 15.5,
-                    color: Colors.black,
-                    height: 1.15,
-                  ),
-                  child: MediaQuery.withNoTextScaling(
-                    child: Stack(
-                      children: [
-                        Positioned(
-                          top: 13,
-                          left: 78,
-                          child: Row(
-                            children: [
-                              const Image(
-                                image: AssetImage(
-                                  'assets/images/originals/logo.png',
-                                ),
-                                width: 52,
-                                height: 58,
-                              ),
-                              const SizedBox(width: 8),
-                              SizedBox(
-                                width: 192,
-                                child: Column(
-                                  children: [
-                                    const FittedBox(
-                                      child: Text(
-                                        'HUTECH',
-                                        style: TextStyle(
-                                          color: blue,
-                                          fontSize: 54,
-                                          letterSpacing: 2,
-                                          fontWeight: FontWeight.bold,
-                                          height: 1,
-                                        ),
-                                      ),
-                                    ),
-                                    Container(height: 1, color: blue),
-                                    const FittedBox(
-                                      child: Text(
-                                        'Đại học Công nghệ Tp.HCM',
-                                        style: TextStyle(
-                                          fontSize: 18,
-                                          color: red,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Positioned(
-                          left: 11,
-                          top: 92,
-                          child: Image(
-                            image: AssetImage(student.image),
-                            width: 102,
-                            height: 134,
-                            fit: BoxFit.cover,
-                          ),
-                        ),
-                        const Positioned(
-                          left: 120,
-                          right: 28,
-                          top: 92,
-                          child: Center(
-                            child: Text(
-                              'THẺ SINH VIÊN',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: blue,
-                                fontSize: 18,
-                              ),
-                            ),
-                          ),
-                        ),
-                        Positioned(
-                          left: 120,
-                          right: 12,
-                          top: 128,
-                          child: field(
-                            'Họ tên',
-                            student.name.toUpperCase(),
-                            bold: true,
-                          ),
-                        ),
-                        Positioned(
-                          left: 120,
-                          right: 124,
-                          top: 155,
-                          bottom: 26,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              field('Ngày sinh', student.dateOfBirth),
-                              field('MSSV', student.studentId),
-                              field('Khóa', student.course),
-                            ],
-                          ),
-                        ),
-                        Positioned(
-                          right: 43,
-                          bottom: 23,
-                          child: Image(
-                            image: AssetImage(student.qrImage),
-                            width: 74,
-                            height: 74,
-                            fit: BoxFit.contain,
-                          ),
-                        ),
-                        Positioned(
-                          bottom: 0,
-                          left: 0,
-                          right: 0,
-                          height: 12,
-                          child: Row(
-                            children: [
-                              Expanded(flex: 64, child: Container(color: blue)),
-                              const SizedBox(width: 2),
-                              Expanded(flex: 36, child: Container(color: red)),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+          child: AspectRatio(
+            aspectRatio: 1.68,
+            child: LayoutBuilder(
+              builder: (context, bounds) => card(student, bounds.maxWidth),
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget card(StudentModel student, double width) {
+    Widget body = Row(
+      children: [
+        SizedBox(width: width * .026),
+        Image(
+          image: AssetImage(student.image),
+          width: width * .243,
+          height: double.infinity,
+          fit: BoxFit.cover,
+        ),
+        SizedBox(width: width * .017),
+        Expanded(child: details(student, width)),
+        SizedBox(width: width * .07),
+      ],
+    );
+    Widget stripe = Row(
+      children: [
+        Expanded(flex: 64, child: Container(color: blue)),
+        const SizedBox(width: 2),
+        Expanded(flex: 36, child: Container(color: red)),
+      ],
+    );
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: const Color(0xffeee7d7),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        children: [
+          const Spacer(flex: 5),
+          Expanded(flex: 24, child: header(width)),
+          const Spacer(flex: 8),
+          Expanded(flex: 53, child: body),
+          const Spacer(flex: 5),
+          Expanded(flex: 5, child: stripe),
+        ],
+      ),
+    );
+  }
+
+  Widget header(double width) {
+    const title = TextStyle(
+      color: blue,
+      fontSize: 54,
+      fontWeight: FontWeight.bold,
+      letterSpacing: 2,
+      height: 1,
+    );
+    const subtitle = TextStyle(color: red, height: 1);
+    Widget school = Column(
+      children: [
+        const Expanded(
+          flex: 3,
+          child: FittedBox(child: Text('HUTECH', style: title)),
+        ),
+        Container(height: 1, color: blue),
+        const Expanded(
+          child: FittedBox(
+            child: Text('Đại học Công nghệ Tp.HCM', style: subtitle),
+          ),
+        ),
+      ],
+    );
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Image(
+          image: const AssetImage('assets/images/originals/logo.png'),
+          width: width * .124,
+        ),
+        SizedBox(width: width * .019),
+        SizedBox(width: width * .457, child: school),
+      ],
+    );
+  }
+
+  Widget details(StudentModel student, double width) {
+    TextStyle title = TextStyle(
+      color: blue,
+      fontWeight: FontWeight.bold,
+      fontSize: width * .043,
+    );
+    TextStyle text = TextStyle(
+      color: Colors.black,
+      fontFamily: 'Roboto',
+      fontSize: width * .037,
+      height: 1.15,
+    );
+    Widget info = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: field('Ngày sinh', student.birthday)),
+        Expanded(child: field('MSSV', student.studentId)),
+        Expanded(child: field('Khóa', student.course)),
+      ],
+    );
+    Widget bottom = Row(
+      children: [
+        Expanded(child: info),
+        SizedBox(width: width * .02),
+        Image(
+          image: AssetImage('assets/images/originals/qr${student.id}.png'),
+          width: width * .176,
+        ),
+        SizedBox(width: width * .03),
+      ],
+    );
+    return DefaultTextStyle(
+      style: text,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            flex: 28,
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text('THẺ SINH VIÊN', style: title),
+              ),
+            ),
+          ),
+          Expanded(
+            flex: 20,
+            child: field('Họ tên', student.name.toUpperCase(), bold: true),
+          ),
+          Expanded(flex: 52, child: bottom),
+        ],
+      ),
+    );
+  }
+
+  Widget field(String label, String value, {bool bold = false}) {
+    const strong = TextStyle(fontWeight: FontWeight.bold);
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.topLeft,
+      child: Row(
+        children: [
+          Text('$label: ', style: strong),
+          Text(value, style: bold ? strong : null),
+        ],
       ),
     );
   }

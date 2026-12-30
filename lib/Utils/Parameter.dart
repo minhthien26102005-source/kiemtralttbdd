@@ -5,7 +5,7 @@ class Parameter {
   static double heigh = 0;
 
   static void update(BuildContext context) {
-    final size = MediaQuery.sizeOf(context);
+    Size size = MediaQuery.sizeOf(context);
     width = size.width;
     heigh = size.height;
   }
