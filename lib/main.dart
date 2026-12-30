@@ -16,7 +16,6 @@ class MyApp extends StatelessWidget {
         scaffoldBackgroundColor: Colors.white,
         fontFamily: 'Roboto',
       ),
-      initialRoute: '/',
       routes: {
         '/': (context) => const HomeView(),
         '/StudentDetail': (context) => const StudentDetail(),
