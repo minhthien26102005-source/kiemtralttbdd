@@ -58,8 +58,8 @@ flutter:
   # the material Icons class.
   uses-material-design: true
   assets:
-    # Only package demo assets. The other images are private reference cards.
-    - assets/images/demo/
+    # Only include the approved crops, never full cards or demo images.
+    - assets/images/originals/
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg

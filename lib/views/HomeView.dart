@@ -4,21 +4,23 @@ import '../Utils/Parameter.dart';
 
 // TODO(Tâm): Thay mô phỏng này bằng models/StudentModel.dart khi có model chung.
 class StudentModel {
-  final String name, className, dateOfBirth, studentId, course;
-  final int score;
+  final String name, dateOfBirth, studentId, course;
+  final String? className;
+  final num? score;
   final int photo;
-  const StudentModel(
-    this.name,
+  const StudentModel({
+    required this.name,
+    required this.dateOfBirth,
+    required this.studentId,
+    required this.course,
+    required this.photo,
     this.className,
     this.score,
-    this.dateOfBirth,
-    this.studentId,
-    this.course,
-    this.photo,
-  );
+  });
 
-  String get image => 'assets/images/demo/student$photo.png';
-  String get qrImage => 'assets/images/demo/qr$photo.png';
+  // Cùng chỉ số cho chân dung và QR cắt từ một thẻ gốc.
+  String get image => 'assets/images/originals/student$photo.png';
+  String get qrImage => 'assets/images/originals/qr$photo.png';
 }
 
 class HomeView extends StatelessWidget {
@@ -26,40 +28,32 @@ class HomeView extends StatelessWidget {
 
   static const studentList = [
     StudentModel(
-      'Nguyễn Văn A',
-      '22DTHC1',
-      6,
-      '01/01/2004',
-      '2211060001',
-      '2022 - 2026',
-      1,
+      name: 'Lê Minh Thiên',
+      dateOfBirth: '14/02/2005',
+      studentId: '2380602095',
+      course: '2023 - 2027',
+      photo: 1,
     ),
     StudentModel(
-      'Trần Văn B',
-      '22DTHC2',
-      7,
-      '16/03/2004',
-      '2211060002',
-      '2022 - 2026',
-      2,
+      name: 'Trịnh Minh Thiện',
+      dateOfBirth: '06/12/2005',
+      studentId: '2380602116',
+      course: '2023 - 2027',
+      photo: 2,
     ),
     StudentModel(
-      'Lê Thị C',
-      '23DTHC3',
-      8,
-      '20/08/2005',
-      '2211060003',
-      '2023 - 2027',
-      3,
+      name: 'Phan Thành Tâm',
+      dateOfBirth: '11/02/2005',
+      studentId: '2380601988',
+      course: '2023 - 2027',
+      photo: 3,
     ),
     StudentModel(
-      'Phạm Thị D',
-      '23DTHC4',
-      9,
-      '12/11/2005',
-      '2211060004',
-      '2023 - 2027',
-      4,
+      name: 'Mai Quốc Việt',
+      dateOfBirth: '18/09/2005',
+      studentId: '2380614291',
+      course: '2023 - 2027',
+      photo: 4,
     ),
   ];
 
@@ -74,18 +68,46 @@ class HomeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Parameter.update(context);
+    // Khung trong ảnh đề rộng 405, cách hai mép màn hình 3 dp.
+    final scale = ((Parameter.width - 6) / 405).clamp(0.65, 1.0);
     return Scaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            children: [
-              for (int i = 0; i < studentList.length; i++)
-                StudentItemComponent(
-                  student: studentList[i],
-                  onImageTap: () => itemClick(context, i),
-                ),
-            ],
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 8),
+            child: Container(
+              width: 405 * scale,
+              padding: EdgeInsets.symmetric(
+                horizontal: 6 * scale,
+                vertical: 27 * scale,
+              ),
+              decoration: BoxDecoration(border: Border.all(width: 1.4)),
+              child: Column(
+                children: [
+                  for (int i = 0; i < studentList.length; i++)
+                    Padding(
+                      padding: EdgeInsets.only(
+                        top: i == 0 ? 0 : 28 * scale,
+                        left: i == 0 ? 7 * scale : 0,
+                        right: i == 0 ? 7 * scale : 0,
+                      ),
+                      child: Semantics(
+                        button: true,
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => itemClick(context, i),
+                          child: StudentItemComponent(
+                            student: studentList[i],
+                            scale: scale,
+                            first: i == 0,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -96,59 +118,56 @@ class HomeView extends StatelessWidget {
 // TODO(Thiện): Thay bản mô phỏng bằng Components/StudentItemComponent.dart.
 class StudentItemComponent extends StatelessWidget {
   final StudentModel student;
-  final VoidCallback onImageTap;
+  final double scale;
+  final bool first;
   const StudentItemComponent({
     super.key,
     required this.student,
-    required this.onImageTap,
+    required this.scale,
+    required this.first,
   });
 
   @override
   Widget build(BuildContext context) {
-    final photoWidth = ((Parameter.width - 32) * 0.30).clamp(48.0, 120.0);
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(12),
+      padding: EdgeInsets.symmetric(
+        horizontal: (first ? 13 : 20) * scale,
+        vertical: (first ? 6 : 13) * scale,
+      ),
       decoration: BoxDecoration(
-        border: Border.all(),
+        border: Border.all(width: 1.4),
         borderRadius: BorderRadius.circular(15),
       ),
       child: Row(
         children: [
-          GestureDetector(
-            onTap: onImageTap,
-            child: Semantics(
-              button: true,
-              label: 'Xem thẻ ${student.name}',
-              child: Container(
-                width: photoWidth,
-                height: photoWidth * 1.25,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(10),
-                  image: DecorationImage(
-                    image: AssetImage(student.image),
-                    fit: BoxFit.cover,
-                  ),
-                ),
+          Container(
+            width: 101 * scale,
+            height: 87 * scale,
+            decoration: BoxDecoration(
+              border: Border.all(width: 1.4),
+              borderRadius: BorderRadius.circular(13),
+              image: DecorationImage(
+                image: AssetImage(student.image),
+                alignment: const Alignment(0, -0.82),
+                fit: BoxFit.cover,
               ),
             ),
           ),
-          const SizedBox(width: 16),
+          SizedBox(width: 16 * scale),
           Expanded(
             child: DefaultTextStyle(
-              style: const TextStyle(
+              style: TextStyle(
                 color: Colors.black,
                 fontFamily: 'Roboto',
-                fontSize: 14,
+                fontSize: (18 * scale).clamp(14.0, 18.0),
+                height: 1.17,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('Họ tên: ${student.name}'),
-                  const SizedBox(height: 10),
-                  Text('Lớp: ${student.className}'),
-                  const SizedBox(height: 10),
-                  Text('Điểm: ${student.score}'),
+                  Text('Lớp: ${student.className ?? "Chưa có dữ liệu"}'),
+                  Text('Điểm: ${student.score ?? "Chưa có dữ liệu"}'),
                 ],
               ),
             ),
